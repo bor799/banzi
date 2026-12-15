@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="robots" content="noindex">
+  <!-- 添加到主屏幕 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="找个班上">
+  <meta name="theme-color" id="theme-color-meta" content="#14161a">
+  <title>我就想找个班上</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <script id="web-manifest">
+    if (location.protocol === 'https:' || location.protocol === 'http:') {
+      const manifest = document.createElement('link');
+      manifest.rel = 'manifest';
+      manifest.href = 'manifest.webmanifest';
+      document.head.appendChild(manifest);
+    }
+  </script>
+</head>
+<body>
+  <!-- 三段式竖屏舞台：上实景剧场 / 中实物桌面 / 下剧本对话卡 -->
+  <div id="stage">
+    <div id="hud">
+      <div id="hud-capsule">
+        <b id="hud-num"></b>
+        <span id="hud-place"></span>
+        <i id="hud-bar"><i id="hud-fill"></i></i>
+      </div>
+      <div id="hud-right">
+        <button id="log-btn" type="button" title="本幕回看"></button>
+        <button id="mute" type="button" title="声音开关"></button>
+      </div>
+    </div>
+
+    <div id="sky">
+      <div id="scene" aria-hidden="true"></div>
+      <div id="crowd" aria-hidden="true"></div>
+      <div id="actors" aria-hidden="true"></div>
+      <!-- 切幕「时间 · 地点」字卡（文字由 game.js 从 STORY 填入，不拦截点击） -->
+      <div id="caption" aria-hidden="true"><b id="caption-time"></b><span id="caption-place"></span></div>
+      <div id="hotspot" aria-hidden="true"></div>
+    </div>
+
+    <div id="desk">
+      <div id="hint"></div>
+      <div id="props"></div>
+      <div id="handbox" aria-hidden="true"></div>
+    </div>
+
+    <div id="dialog">
+      <div id="round-pill" hidden></div>
+      <div id="who"></div>
+      <div id="text"></div>
+      <div id="tap" aria-hidden="true"></div>
+    </div>
+
+    <!-- 道具大图查看（点非目标道具时展开小字细节） -->
+    <div id="lightbox">
+      <div class="lb-card">
+        <div class="lb-art" id="lb-art"></div>
+        <div class="lb-label" id="lb-label"></div>
+        <div class="lb-detail" id="lb-detail"></div>
+        <div class="lb-tip" id="lb-tip"></div>
+      </div>
+    </div>
+
+    <div id="choices"></div>
+    <div id="slapwrap"><button id="slapbtn" type="button"></button></div>
+
+    <!-- 拼残页（特别篇第 1 集）：四块残页一块块拼上，拼完露出缺角与「上一个」留的铅笔字 -->
+    <div id="puzzle" hidden>
+      <div id="puzzle-grid"></div>
+      <div id="puzzle-sheet" aria-hidden="true"></div>
+      <div id="puzzle-tip"></div>
+    </div>
+
+    <!-- 片尾黑屏海报 -->
+    <div id="finale" hidden>
+      <div id="finale-art" aria-hidden="true"></div>
+      <div id="filmtitle"></div>
+      <div id="fbtns">
+        <button id="btn-replay" type="button"></button>
+        <button id="btn-share" type="button" hidden></button>
+        <button id="btn-docs" type="button" hidden></button>
+        <button id="btn-end" type="button"></button>
+      </div>
+    </div>
+
+    <!-- 片尾分享卡（特别篇）：撑到第几集、保住了什么、留给下一位 -->
+    <div id="share" hidden>
+      <div class="ov-card" id="share-body"></div>
+    </div>
+
+    <!-- 片中后来呢（特别篇）：两张纪实卡 + 个案/设定分界，链接跳原片时间点 -->
+    <div id="docs" hidden>
+      <div class="ov-card" id="docs-body"></div>
+    </div>
+
+    <!-- 标题页：像素主视觉海报 -->
+    <div id="title-screen">
+      <div id="title-art" aria-hidden="true"></div>
+      <div id="filmname"></div>
+      <div id="film-sub"></div>
+      <div id="film-challenge"></div>
+      <button id="btn-start" type="button"></button>
+      <button id="btn-menu" type="button"></button>
+    </div>
+
+    <!-- 横屏提示（文案由 game.js 从 STORY 读取） -->
+    <div id="rotate-hint" aria-hidden="true"></div>
+
+    <!-- iOS 原生底部抽屉：台词回看 / 幕录 · 番外（内容由 game.js 从 STORY 读取） -->
+    <div id="sheet" hidden>
+      <div id="sheet-mask"></div>
+      <div id="sheet-card" role="dialog">
+        <div id="sheet-head"><span id="sheet-title"></span><button id="sheet-close" type="button"></button></div>
+        <div id="sheet-body"></div>
+        <div id="sheet-foot"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="story.js"></script>
+  <script src="art.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
