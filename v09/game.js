@@ -6,7 +6,7 @@
  * 原八幕第 8 次 slap 仍是抹平特例；特别篇与番外的拍桌始终是普通拍桌。
  * v0.9 新增：干活节拍（op:'work'，PLAY 两动作：分拣 sort / 时机 time）、底气 3 颗（错扣回补、见底进失败卡）、
  *   失败卡（你活到了第 N 集 / 再来一次从没撑住的那段重开 / 回家）、过场卡（撑过去了）、最远纪录（jiu09-farthest）、
- *   群聊 auto 连播（打完停 700ms 自动下一句，点一下立即快进）、打字机 30ms、切集像素擦除转场、道具落位与选项弹出。
+ *   群聊 auto 连播（打完按字数停留后自动下一句，点一下立即快进）、打字机 30ms、切集像素擦除转场、道具落位与选项弹出。
  * choice 带 key 时记录 picked[key]=value，供 when 条件节拍跨集呼应；跳集/重开时 picked 清空（「再看一集」也清空，二刷即二周目）。
  * v0.8 保留：拼图节拍、回合计数胶囊、留句记忆、片尾分享卡与纪实卡、段目三组与重置本机记录。
  */
@@ -119,7 +119,31 @@
   var SEEN_KEYS = { main: 'jiu09-seen-main', new: 'jiu09-seen-new' };
   var DONE_KEYS = { main: 'jiu09-done-main', new: 'jiu09-done-new' };
   var EX_KEY = 'jiu09-extras';
-  var RESET_KEYS = [SEEN_KEYS.main, SEEN_KEYS.new, DONE_KEYS.main, DONE_KEYS.new, EX_KEY, LW_KEY, FAR_KEY];
+  var SAVE_KEY = 'jiu09-episode-start';
+  // 记录每一集开场前的选择，续玩只重做当前一集，不继承这集失败后的操作。
+  function readSave() {
+    try {
+      var data = JSON.parse(storeGet(SAVE_KEY) || '{}');
+      if (data && Array.isArray(data.entries)) return data;
+    } catch (e) {}
+    return { entries: [] };
+  }
+  function checkpoint(i) {
+    var save = readSave();
+    save.current = i + 1;
+    save.entries[i] = picked;
+    storeSet(SAVE_KEY, JSON.stringify(save));
+  }
+  function continueAt() {
+    var n = readSave().current;
+    if (n === undefined) n = campDone('new') ? 0 : farthestOf();
+    return NX && Number.isInteger(n) && n > 0 && n <= NX.acts.length ? n : 0;
+  }
+  function restoreChoices(i) {
+    var entry = readSave().entries[i];
+    return i > 0 && entry && typeof entry === 'object' ? entry : {};
+  }
+  var RESET_KEYS = [SAVE_KEY, SEEN_KEYS.main, SEEN_KEYS.new, DONE_KEYS.main, DONE_KEYS.new, EX_KEY, LW_KEY, FAR_KEY];
   function storeGet(k) {
     try {
       if (window.localStorage && typeof window.localStorage.getItem === 'function') {
@@ -389,6 +413,7 @@
     if (dialog && dialog.classList) dialog.classList.add('has-rounds'); // 文字让出胶囊高度，不叠字
   }
   function hideAll() {
+    dialog.classList.remove('curtain');
     choices.classList.remove('show');
     stage.classList.remove('choosing'); // 选项收起：剧场与桌面高度还原
     slapwrap.classList.remove('show');
@@ -436,7 +461,7 @@
       if (i >= text.length) {
         clearTyping(); typing = null; stopTalking();
         if (done) done();
-        if (auto) scheduleAuto(); // auto 连播：停 700ms 自动下一句（点一下立即快进）
+        if (auto) scheduleAuto(); // auto 连播：按字数停留后自动下一句（点一下立即快进）
       }
     }, TYPE_MS);
   }
@@ -634,7 +659,7 @@
   function updateFarthestLine() { // 标题页挑战句下的小字
     if (!filmFarthest) return;
     var r = rulesOf(), n = farthestOf();
-    filmFarthest.textContent = n >= 7 ? (r.farthest.all || '') : (n > 0 ? (r.farthest.label || '') + '第 ' + n + ' 集' : '');
+    filmFarthest.textContent = campDone('new') ? (r.farthest.all || '') : (n > 0 ? (r.farthest.label || '') + '第 ' + n + ' 集' : '');
   }
   function updateHearts() { // 底气像素心：并进集序胶囊（进度条位置换成三颗心）
     if (!hearts) return;
@@ -817,13 +842,13 @@
   function cancelAuto() { // 点一下立即快进：取消 auto 连播定时器
     if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
   }
-  function scheduleAuto() { // 群聊 auto：打完字停 700ms 自动下一句；抽屉打开时先不走
+  function scheduleAuto() { // 群聊 auto：打完字按字数停留后自动下一句；抽屉打开时先不走
     cancelAuto();
     autoTimer = setTimeout(function () {
       autoTimer = null;
       if (sheetOpen) { scheduleAuto(); return; } // 抽屉开着：继续等，不推进
       nextBeat();
-    }, 700);
+    }, dialog.classList.contains('curtain') ? 1750 : Math.min(2600, Math.max(1150, typingText.length * 85)));
   }
 
   /* ── 测试钩子：仅地址带 #test 时暴露；正常打开没有这个对象 ── */
@@ -904,7 +929,7 @@
     var hasWork = (act.beats || []).some(function (x) { return x.op === 'work'; });
     lives = hasWork ? rulesOf().livesMax : 0;
     updateHearts();
-    if (camp === 'new' && !extraKey) storeFarthest(actIdx + 1);
+    if (camp === 'new' && !extraKey) { storeFarthest(actIdx + 1); checkpoint(actIdx); }
     queue = act.beats.slice();
     qi = 0;
     hideAll();
@@ -943,7 +968,7 @@
     hud.hidden = false;
     dialog.hidden = false;
     slapTotal = i;
-    picked = {};
+    picked = camp === 'new' ? restoreChoices(i) : {};
     refreshLwPrev();
     startAct(i);
   }
@@ -1012,6 +1037,7 @@
         phase = 'play';
         dialog.classList.toggle('aside', b.op === 'aside');
         dialog.classList.toggle('chapter', b.op === 'chapter');
+        dialog.classList.toggle('curtain', !!b.curtain);
         dialog.classList.toggle('haswho', !!b.who);
         whoEl.textContent = b.who || '';
         if (b.bg) setScene(b.bg, curActObj().bgTag);
@@ -1039,7 +1065,7 @@
         if (b.sound) playSound(b.sound); // 节拍自带命名音效（打字开始时）
         var shownText = lwOf(b.text); // %lw% 占位符在此替换（回看日志也记替换后的）
         actLog.push({ who: b.who || '', text: shownText }); // 回看日志（when 不成立走不到这）
-        if (b.op === 'chapter') { textEl.textContent = shownText; showTap(); if (b.auto) scheduleAuto(); }
+        if (b.op === 'chapter') { typingText = shownText; textEl.textContent = shownText; showTap(); if (b.auto) scheduleAuto(); }
         else typeIn(shownText, showTap, voiceRate(b.who), b.auto); // 打字完进入「等轻点」态；群聊 auto 自动连播
         break;
       case 'act':
@@ -1207,6 +1233,8 @@
           queue = after;
           qi = 0;
           nextBeat();
+        } else if (!extraKey && camp === 'new' && qi < queue.length) {
+          nextBeat(); // 拍桌之后还有转场，让牌子落下、简历接上。
         } else if (extraKey) {
           showFinale();       // 番外拍桌后进片尾
         } else {
@@ -1284,6 +1312,11 @@
     var nxFinale = camp === 'new' && NX && !extraKey;
     if (btnShare) btnShare.hidden = !nxFinale;
     if (btnDocs) btnDocs.hidden = !nxFinale;
+    if (nxFinale) {
+      var save = readSave();
+      save.current = 0;
+      storeSet(SAVE_KEY, JSON.stringify(save));
+    }
     if (btnShare && nxFinale) btnShare.textContent = NX.ui.shareBtn || '';
     if (btnDocs && nxFinale) btnDocs.textContent = NX.ui.docsBtn || '';
     finale.hidden = false;
@@ -1355,13 +1388,16 @@
     filmname.textContent = S.title;
     if (filmSub) filmSub.textContent = NX ? '· ' + NX.title + ' ·' : (S.ui.subtitle || '');
     if (filmChallenge) filmChallenge.textContent = NX ? (NX.challenge || '') : '';
-    updateFarthestLine(); // v0.9 闯关：挑战句下的小字「最远：第 N 集」
-    var fn = NX ? farthestOf() : 0;
-    btnStart.textContent = (NX && fn > 0 && fn < 7 && NX.ui.continueStart)
-      ? NX.ui.continueStart.replace('{n}', String(fn)) // 有进度：继续 · 第 N 集，从最远撑到的那一集进
-      : (NX ? (NX.ui.start || S.ui.start) : S.ui.start);
+    refreshTitleProgress();
     hud.hidden = true; // 标题页没有幕序可显示，隐藏 HUD 胶囊
     titleScreen.hidden = false;
+  }
+  function refreshTitleProgress() {
+    updateFarthestLine();
+    var fn = continueAt();
+    btnStart.textContent = fn && NX.ui.continueStart
+      ? NX.ui.continueStart.replace('{n}', String(fn))
+      : (NX ? (NX.ui.start || S.ui.start) : S.ui.start);
   }
   function onStart() {
     picked = {}; // 从标题页开始整局：清空选择记忆
@@ -1375,8 +1411,9 @@
         navigator.wakeLock.request('screen').catch(function () {});
       }
     } catch (e) {}
-    var fn = NX ? farthestOf() : 0; // 七集都过了（fn=7）或没进度（fn=0）都从第 1 集进
-    startAct(fn > 0 && fn < 7 ? fn - 1 : 0);
+    var fn = continueAt();
+    if (fn) picked = restoreChoices(fn - 1);
+    startAct(fn ? fn - 1 : 0);
   }
 
   /* ── 点击舞台：打字中快进，否则下一拍；拼图未拼完时不推进 ── */
@@ -1462,7 +1499,7 @@
     var seen = loadSeen(c);
     // 解锁规则：该线通关 / 看过这一幕 / **这一线的第 1 集常开**（新玩家与重置后的入口，
     // 否则原八幕永远进不去——开始键只进新篇）。各线进度仍独立记账。
-    var unlocked = campDone(c) || seen.indexOf(idx) >= 0 || idx === 0;
+    var unlocked = campDone(c) || seen.indexOf(idx) >= 0 || idx === 0 || (c === 'new' && idx < farthestOf());
     if (!unlocked) { btn.classList.add('locked'); btn.disabled = true; }
     btn.textContent = label;
     if (deco && btn.insertBefore) { // 关卡地图：一列像素站点，过了盖章、当前的亮、锁着的暗（CSS 接管明暗）
@@ -1561,6 +1598,7 @@
         resetArmed = false;
         if (resetTimer) { clearTimeout(resetTimer); resetTimer = null; }
         resetAll();
+        refreshTitleProgress();
         sheetBody.innerHTML = '';
         sheetFoot.textContent = '';
         buildMenuRows(); // 重置后重建：全部回到锁定态

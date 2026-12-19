@@ -565,7 +565,7 @@ window.STORY = {
     ui: {
       start: '进第 1 集',
       continueStart: '继续 · 第 {n} 集',
-      replay: '再看一集',
+      replay: '从头再闯',
       menuLock: '看完一遍，七集随便回。',
       shareBtn: '分享卡',
       docsBtn: '片中后来呢',
@@ -581,7 +581,7 @@ window.STORY = {
       docClose: '回到片尾',
       shareHint: '截图发给你的搭子 · 纯本地，没有排行榜',
       streakFmt: '连对 ×{n}',
-      timeTip: '看准亮区，点屏幕任意处',
+      timeTip: '白线进金框，点一下屏幕',
       workHintTag: '干活'
     },
     rules: { /* 闯关规则（引擎读取）：底气息数、失败卡、过场卡、最远纪录的文案全在这里 */
@@ -629,12 +629,12 @@ window.STORY = {
             ],
             tFrom: 3000, tTo: 3000, tutorial: true,
             pop: { good: '过', bad: '放错了', late: '超时了' } },
-          { op: 'aside', text: '车窗降下来。是昨天那位面试官。' },
+          { op: 'aside', text: '又来一辆。车窗降下来，是昨天那位面试官。' },
           { op: 'line', who: '面试官', text: '第三部分呢？' },
-          { op: 'line', who: '我', text: '……杆还没抬呢。' },
+          { op: 'line', who: '我', text: '您先填个登记表。' },
           { op: 'act', target: 'pole1', hint: '按下抬杆', sound: 'click', fx: [{ p: 'pole1', s: 'press', m: 'fade' }] },
-          { op: 'aside', text: '杆升到一半。喇叭响了一声。不对——这不是现在。', sound: 'horn' },
-          { op: 'aside', text: '周五 17:58，互联网公司。桌上是简历、一杯没动过的水。测试卷从桌角滚到脚边。',
+          { op: 'aside', text: '杆升到一半。喇叭一响，我又坐回了昨天那张桌子。', sound: 'horn' },
+          { op: 'aside', text: '周五 17:58。我刚在白板上画完方案，测试卷就滚到了脚边。',
             bg: 'office', caption: { time: '周五 17:58', place: '互联网公司' },
             fx: [{ p: 'pole1', s: 'default' }] },
           { op: 'scene', props: [
@@ -648,19 +648,19 @@ window.STORY = {
           { op: 'act', target: 'test1', hint: '捡起测试卷', sound: 'paper' },
           { op: 'aside', text: '纸是撕过的。四张残页，拼起来是一份《新品上市推广方案》。' },
           { op: 'puzzle' },
-          { op: 'aside', text: '拼好了。第三、第四部分字迹都不一样，像四个人写的——因为就是四个人写的。',
+          { op: 'aside', text: '四页纸，四种笔迹。第三页底下，印着我的名字。',
             when: { lwNone: true } },
           { op: 'aside', text: '第一部分「市场洞察」那一栏缺着一角，只剩撕边。',
             when: { lwNone: true } },
           { op: 'aside', text: '拼好了。第三、第四部分字迹都不一样。第一部分缺着一角——撕边上，有行铅笔字：「%lw%」。',
             when: { lwAny: true } },
-          { op: 'aside', text: '项目群炸了。写第一部分的那位，五分钟前刚退群。', sound: 'wechat' },
-          { op: 'line', who: '姑娘（群里）', text: '哥，第一部分的人跑了。咱们仨的，缺他那块。', auto: true },
-          { op: 'line', who: '小伙（群里）', text: '我第四部分，预算。哥，趁热——报价要不要对齐？别回头互相踩。', auto: true },
+          { op: 'aside', text: '面试官把我拉进项目群。写第一部分的刚退了群。', sound: 'wechat' },
+          { op: 'line', who: '姑娘（群里）', text: '我写第二部分，市场调研。你也来面试的？', auto: true },
+          { op: 'line', who: '小伙（群里）', text: '我算预算，第四部分。趁客户没看见，咱们先对个价？', auto: true },
           { op: 'choice', key: 'q1', options: [
             { label: '追出去问退群的人', value: 'chase', beats: [
               { op: 'aside', text: '走廊电梯口，我拦住他。', bg: 'corridor', actor: 'third' },
-              { op: 'aside', text: '他塞给我一张揉皱的纸就走：「按部分结，一页五十，署名没有。你自己掂量。」' },
+              { op: 'aside', text: '他塞给我一张揉皱的纸：「按部分结，一页五十，署名没有。你自己掂量。」' },
               { op: 'aside', text: '纸上印着：甲方，某品牌市场部 李总。乙方签名栏：空白。',
                 set: { clueA: 'yes' } },
               { op: 'line', who: '我', text: '第一部分你还写吗？' },
@@ -720,19 +720,18 @@ window.STORY = {
           { op: 'line', who: '我', text: '这是谁刻的？' },
           { op: 'line', who: '掌柜', text: '上一个。上上个月那个，没等出师就走了，临走刻的。' },
           { op: 'line', who: '我', text: '刻给谁看？' },
-          { op: 'line', who: '掌柜', text: '刻给下一个。（顿）哦，你就是下一个。' },
+          { op: 'line', who: '掌柜', text: '刻给下一个。……哦，你就是下一个。' },
           { op: 'choice', key: 'q2', options: [
             { label: '也用铅笔添一行', value: 'leave', beats: [
               { op: 'aside', text: '我想了想，把耳朵上的铅笔取下来。', sound: 'wood' },
               { op: 'choice', key: 'q2msg', options: [
-                { label: '先翻面，再点头。', value: 'flip', beats: [{ op: 'aside', text: '刻上了。掌柜瞟了一眼：「这牌子上的字，进出都不问价。」' }] },
-                { label: '工钱问清，再落笔。', value: 'pay', beats: [{ op: 'aside', text: '刻上了。掌柜瞟了一眼：「这牌子上的字，进出都不问价。」' }] },
-                { label: '上一个人留下的，替他传下去。', value: 'pass', beats: [{ op: 'aside', text: '刻上了。掌柜瞟了一眼：「这牌子上的字，进出都不问价。」' }] }
+                { label: '先翻面，再点头。', value: 'flip', beats: [{ op: 'aside', text: '写完了。掌柜瞟了一眼：「背面都快比正面挤了。」' }] },
+                { label: '工钱问清，再落笔。', value: 'pay', beats: [{ op: 'aside', text: '写完了。掌柜瞟了一眼：「背面都快比正面挤了。」' }] },
+                { label: '上一个人留下的，替他传下去。', value: 'pass', beats: [{ op: 'aside', text: '写完了。掌柜瞟了一眼：「背面都快比正面挤了。」' }] }
               ]},
-              { op: 'aside', text: '这句话，会跟着牌子留给下一位。' }
             ]},
             { label: '把翻面经验带走', value: 'take', beats: [
-              { op: 'aside', text: '我不刻。我把牌子多翻了两遍，手记住了那个劲儿。', sound: 'wood', set: { flipSkill: 'yes' } },
+              { op: 'aside', text: '我把牌子多翻了两遍，记住了。', sound: 'wood', set: { flipSkill: 'yes' } },
               { op: 'line', who: '我', text: '翻过一次面的手，第二次就快了。' }
             ]}
           ]},
@@ -770,7 +769,7 @@ window.STORY = {
             pop: { good: '稳', early: '早了', late: '晚了' },
             bubble: '举直点。' },
           { op: 'aside', text: '人潮挤过来。我被挤进招聘桌里面。有人管我叫老师了。' },
-          { op: 'line', who: '招聘员', text: '小许，帮我筛一下。没工作经验的，先拿出去。' },
+          { op: 'line', who: '招聘员', text: '小许，帮我筛一下。经验不满一年的，先拿出去。' },
           /* v0.9 闯关：筛简历分拣段（招牌关）——10 份限时，第 10 份是自己（慢件 + 两边都行） */
           { op: 'work', kind: 'sort', skin: 'resume',
             rule: '经验不满一年的，先拿出去。', left: '留下', right: '拿出去',
@@ -780,7 +779,7 @@ window.STORY = {
               { label: '陈志强', sub: '2 年', side: 'L', artKind: 'wresume', artState: 'default' },
               { label: '赵敏', sub: '11 个月', side: 'R', artKind: 'wresume', artState: 'default' },
               { label: '孙涛', sub: '1 年', side: 'L', artKind: 'wresume', artState: 'default' },
-              { label: '周丽', sub: '10 个月', side: 'R', artKind: 'wresume', artState: 'default' },
+              { label: '周丽', sub: '10 个月', record: 'zhou', side: 'R', artKind: 'wresume', artState: 'default' },
               { label: '吴刚', sub: '3 年', side: 'L', artKind: 'wresume', artState: 'default' },
               { label: '郑小雨', sub: '9 个月', side: 'R', artKind: 'wresume', artState: 'default' },
               { label: '冯磊', sub: '4 年', side: 'L', artKind: 'wresume', artState: 'default' },
@@ -790,28 +789,34 @@ window.STORY = {
             tFrom: 2600, tTo: 1500,
             pop: { good: '分对', bad: '分错', late: '太慢了' },
             bubble: '老师，看仔细。' },
+          { op: 'aside', text: '我把自己留了下来。第六份，周丽，也是十个月。', when: { key: 'keep', is: 'yes' } },
+          { op: 'aside', text: '我把自己也拿了出去。第六份，周丽，也是十个月。', when: { key: 'keep', is: 'no' } },
+          { op: 'line', who: '招聘员', text: '拿出去的都在待定堆。快收摊了，复核章还盖吗？' },
           { op: 'choice', key: 'q3', options: [
             { label: '给待定堆盖「人工复核」', value: 'review', beats: [
-              { op: 'aside', text: '章落下去。机器看走眼的，总得有人再看一遍。', sound: 'drop', set: { review: 'yes' } },
-              { op: 'aside', text: '截止铃响。我自己的那份，还没填完。' }
+              { op: 'aside', text: '我给待定那摞盖了章。最上面那张，印泥还没干。', sound: 'drop', set: { review: 'yes' } },
+              { op: 'aside', text: '扩音器喊「最后一分钟」。我抓起笔，工作经历那栏还空着。' }
             ]},
             { label: '抢截止，先交自己的', value: 'rush', beats: [
-              { op: 'aside', text: '我把待定堆往边上一放。后勤把那一堆拉走了。连看都没看。', sound: 'drop', set: { rush: 'yes' } }
+              { op: 'aside', text: '我先拿了张空表。再抬头，待定那摞已经装箱了。', sound: 'drop', set: { rush: 'yes' } }
             ]}
           ]},
           /* v0.9 闯关：填自己的简历时机段——整段 14 秒倒计时，超时直接失败 */
           { op: 'work', kind: 'time', skin: 'form', markerArt: 'pen',
-            rule: '截止前，把自己的填完。', hint: '笔尖对准亮框，点一下写一行',
+            rule: '14 秒内填完工作经历。', hint: '笔尖对准亮框，点一下写一行',
             rounds: 3, window: [360, 360, 360], travel: [1000, 950, 900], totalMs: 14000,
             pop: { good: '一行', early: '早了', late: '写歪了' } },
-          { op: 'aside', text: '「负责贵公司人事初筛。」' },
-          { op: 'aside', text: '红章落下去。抬起头来，章变成了一枚发光的按钮。' },
+          { op: 'aside', text: '工作经历，我添了一行：「负责贵公司人事初筛。」' },
+          { op: 'aside', text: '收表的人一盖章。再抬头，红章变成了电脑上的按钮。' },
           { op: 'scene', props: [
             { id: 'screen3', kind: 'monitor', label: '电脑', detail: 'AI 招聘助手　简历初筛', tapSound: 'click',
               inspect: '屏幕上是初筛规则页。红章的位置，现在是一枚按钮。' }
           ] },
           { op: 'line', who: 'AI 招聘助手', text: '老师，经验不足一年，自动淘汰吗？' },
-          { op: 'line', who: '我', text: '……十个月，算不足一年吗？' },
+          { op: 'line', who: '我', text: '我连周丽都留下了。你再看一眼。', when: { key: 'zhou', is: 'L' } },
+          { op: 'line', who: '我', text: '……刚才周丽那份，我只看了两秒。', when: { key: 'zhou', is: 'R' } },
+          { op: 'aside', text: '屏幕上多了一栏：「待人工复核」。', when: { key: 'q3', is: 'review' } },
+          { op: 'aside', text: '屏幕上只剩一行：「初筛已结束」。', when: { key: 'q3', is: 'rush' } },
           { op: 'line', who: 'AI 招聘助手', text: '老师，您教我。' },
           { op: 'aside', text: '手机在兜里亮了。', sound: 'wechat' }
         ]
@@ -833,8 +838,9 @@ window.STORY = {
           ]
         },
         beats: [
-          { op: 'aside', text: '出租屋。台灯，桌子。', fx: [{ p: 'phone4', s: 'bear' }] },
+          { op: 'aside', text: '回到出租屋，我把微信头像从工牌换回了小熊。', fx: [{ p: 'phone4', s: 'bear' }] },
           { op: 'act', target: 'phone4', hint: '点开微信', sound: 'wechat' },
+          { op: 'line', who: '爸', text: '怎么又换回那只熊了？' },
           { op: 'line', who: '爸（转账）', text: '房租' },
           { op: 'line', who: '我', text: '爸，这个月我——' },
           { op: 'choice', key: 'q4', options: [
@@ -852,16 +858,16 @@ window.STORY = {
                 sound: 'wechat', set: { brace: 'yes' } }
             ]}
           ]},
-          /* v0.9 闯关：捋卷角时机段——五回合全游戏最慢的一段，每过一回合卷角舒平一格 */
+          /* v0.9 闯关：捋卷角时机段——三回合，留一口气，每过一回合卷角舒平一格 */
           { op: 'work', kind: 'time', skin: 'finger', markerArt: 'finger',
-            rule: '把卷角捋平。', hint: '手指滑到卷角上，点一下',
-            rounds: 5, window: [520, 490, 460, 430, 400], travel: [1200, 1200, 1200, 1200, 1200],
+            rule: '把卷角捋平。', hint: '白线进金框，点一下捋平',
+            rounds: 3, window: [520, 460, 400], travel: [1200, 1200, 1200],
             pop: { good: '捋平了', early: '早了', late: '没捋到' } },
-          { op: 'aside', text: '我捏着简历角，把它捋平。这个动作是爹教的。',
+          { op: 'aside', text: '小时候，爸就这么给我捋书角。',
             fx: [{ p: 'resume4', s: 'flat' }] },
-          { op: 'aside', text: '八十年代，爹把我课本上卷起的书角捋平，说：书皮也给我包一个呗。', sound: 'paper' },
-          { op: 'line', who: '我', text: '包进国企……包书皮我都会。' },
-          { op: 'line', who: '我', text: '李总那儿坐两站车。去看看。' }
+          { op: 'aside', text: '他说，八十年代下了夜班去上成人班，头一件事就是拿旧报纸包书皮。', sound: 'paper' },
+          { op: 'line', who: '我', text: '爸发的链接，我又点开看了一遍。「进不去，全退。」' },
+          { op: 'line', who: '我', text: '就两站地。明早去看看。' }
         ]
       },
 
@@ -879,16 +885,16 @@ window.STORY = {
             { id: 'receipt5', kind: 'receipt', label: '收据', tag: '收讫', detail: '就业服务费 3980｜不含劳动合同', tapSound: 'paper',
               inspect: { default: '就业服务费 3980。不含劳动合同。红章倒是真的。' } },
             { id: 'contract5', kind: 'contract', label: '中介合同', detail: '首薪一万二｜转正补齐', tapSound: 'paper',
-              inspect: '中介合同。首薪一万二，转正补齐。甲方签名：李总。乙方签名栏：空白。' },
+              inspect: '中介合同。首薪一万二，转正补齐。落款是咨询工作室，退款那栏没填。' },
             { id: 'mobile5', kind: 'phone', label: '手机', tapSound: 'click',
               inspect: '手机屏幕亮着，是他发过的广告：「包进国企，进不去全退。」' }
           ]
         },
         rounds: { label: '保安巡楼', start: 3 },
         beats: [
-          { op: 'aside', text: '中介和我并排坐在台阶上。手机里是他发过的广告：「包进国企，进不去全退。」我手上捏着一张已经付过钱的收据。' },
+          { op: 'aside', text: '周六一早，中介说名额只剩一个。我转了 3980，他递给我一张收据。' },
           { op: 'line', who: '我', text: '大哥，你确定你在里头有人？' },
-          { op: 'line', who: '中介', text: '你看我这几天，哪天没来？' },
+          { op: 'line', who: '中介', text: '你看门口那保安，见了我都不用问名字。' },
           { op: 'aside', text: '他掏出一根挂绳，亲手给我戴好，把我揉皱的衬衫领子一点一点翻出来。' },
           { op: 'line', who: '中介', text: '来，挺胸。你现在代表单位形象了。' },
           { op: 'act', target: 'badge5', hint: '刷卡进门', sound: 'gate', bg: 'towerIn',
@@ -904,10 +910,10 @@ window.STORY = {
           { op: 'act', target: '@behind', hint: '转身', bg: 'towerGlass', crowd: 'six', actorShift: 'left' },
           { op: 'aside', text: '隔着玻璃，中介正领着六个跟我穿得一模一样的人。', bg: 'towerGlass' },
           { op: 'line', who: '中介', text: '上礼拜才报的名。今天已经挂上工牌了。' },
-          { op: 'aside', text: '保安开始巡楼。桌上三样东西，一样一样看。细看不扣回合，跟着走的人费一回合。', sound: 'radio' },
+          { op: 'aside', text: '保安开始巡楼。背过身就能拍。跟着走，少看一张。', sound: 'radio' },
           /* v0.9 闯关：保安巡楼——回合第一次真的有后果：背对拍下记证据，面对被看见，先跟上费回合 */
           { op: 'work', kind: 'time', skin: 'guard', markerArt: 'guard',
-            rule: '保安背过身，再拍。', hint: '保安走到另一头、背对你时，点桌上的单子',
+            rule: '保安背过身，再拍。', steps: ['收据', '合同', '工牌'], hint: '白线进右边金框，点一下拍照',
             rounds: 3, travel: [1400, 1400, 1400], zoneAt: 'far', farFrom: 0.7,
             skipLabel: '先跟上', bubbleOnSeen: '看什么呢。',
             flags: ['ev1', 'ev2', 'ev3'],
@@ -915,7 +921,7 @@ window.STORY = {
             cap: {
               good: [
                 '收款人：某咨询工作室。不是这家公司。',
-                '拍下了。首薪一万二，转正补齐——白纸黑字。\n「首薪一万二，转正补齐。」甲方签名：李总。乙方签名栏：空白。',
+                '首薪一万二，后面一行小字：「转正补齐」。转正日期空着。',
                 '工牌背面：用工单位，某某人力资源公司。中介嘴里说的是：国企直签。'
               ],
               skip: [
@@ -924,31 +930,31 @@ window.STORY = {
                 '先信一眼。大堂的灯太亮了，照得人容易点头。'
               ],
               extra: [
-                { round: 0, flag: 'clueA', set: 'ev1',
-                  text: '这格式我见过——和电梯口那张合同，一个模子。收款人那栏，是一家「咨询工作室」。' },
+                { round: 0, onGood: true, flag: 'clueA',
+                  text: '这格式我见过。又是签字那栏空着。' },
                 { round: 1, onGood: true, flag: 'flipSkill', set: 'evFlip',
-                  text: '翻过一次面的手，先把工牌翻了个面——背面盖章：「此面朝客户。」' }
+                  text: '还好翻了面。「进不去全退」只印在广告上。' }
               ]
             } },
-          { op: 'aside', text: '六个人里，等进门的那位掏出了计算器。走廊里的小伙！' },
+          { op: 'aside', text: '玻璃外有人正按计算器。群里那位算预算的小伙！' },
           { op: 'choice', key: 'q5', options: [
             { label: '把证据亮给他', value: 'show', when: { any: ['ev1', 'ev2', 'ev3'] }, beats: [
-              { op: 'line', who: '我', text: '哥。收款人、用工单位、首薪——你先看这三行。' },
-              { op: 'line', who: '小伙（群里）', text: '……我正要转账。哥，你这三条，够我跑单了。' },
-              { op: 'aside', text: '他把手机揣回去。我这 3980，先搁自己兜里。', set: { warned: 'yes' } }
+              { op: 'line', who: '我', text: '哥，先别转。我把刚拍的发你了。' },
+              { op: 'line', who: '小伙（群里）', text: '我正要按确认呢。' },
+              { op: 'line', who: '小伙（群里）', text: '我这 3980，先搁自己兜里。', set: { warned: 'yes' } }
             ]},
             { label: '隔窗喊他小心', value: 'shout', beats: [
               { op: 'aside', text: '我举着收据拼命摆手。他抬头看见我。举着手机的那只手，停住了。', set: { shout: 'yes' } }
             ]},
-            { label: '被保安请出去', value: 'out', beats: [
-              { op: 'aside', text: '保安指指我的胸牌：十五分钟，到了。' },
-              { op: 'aside', text: '群里，姑娘忽然把那张合同甩了进去：「比着这个，再付钱。」', set: { savedLate: 'yes' } }
+            { label: '先出门，群里提醒他', value: 'out', beats: [
+              { op: 'aside', text: '我退到门口，往群里发了一句：「谁还在排队？先等等。」' },
+              { op: 'aside', text: '姑娘回得飞快：「问问收款人写的是谁。」', set: { savedLate: 'yes' } }
             ]}
           ]},
-          { op: 'line', who: '中介', text: '看，还跟我打招呼呢。' },
+          { op: 'line', who: '中介', text: '看，还跟我打招呼呢。', when: { key: 'q5', is: 'shout' } },
           { op: 'aside', text: '保安瞄了一眼我的胸牌，又看了看表。' },
           { op: 'line', who: '保安', text: '还剩十一分钟。' },
-          { op: 'line', who: '我', text: '十一分钟够了。够我走到对面那个保安亭。' }
+          { op: 'line', who: '我', text: '够了。对面保安亭贴着「招人」，我去问问。' }
         ]
       },
 
@@ -988,42 +994,39 @@ window.STORY = {
             ],
             tFrom: 2400, tTo: 1500,
             pop: { good: '过', bad: '放错了', late: '超时了' } },
-          { op: 'aside', text: '刚坐下，车喇叭响。车窗只开一条缝。', actor: 'driver', sound: 'horn' },
+          { op: 'aside', text: '又一声喇叭。还是那扇只开了一条缝的车窗。', actor: 'driver', sound: 'horn' },
           { op: 'line', who: '司机', text: '师傅，抬一下。' },
           { op: 'line', who: '我', text: '得先登记。' },
           { op: 'line', who: '司机', text: '你问问老周，他敢不敢拦我？' },
-          { op: 'act', target: 'radio6', hint: '按住对讲机', sound: 'radio' },
+          { op: 'act', target: 'radio6', hint: '点一下对讲机', sound: 'radio' },
           { op: 'aside', text: '我刚说了声「周队」，司机凑过来，隔着我的手喊「老周！是我！」' },
           { op: 'line', who: '队长（对讲机）', text: '小许，谁放谁负责！他有意见你叫他直接跟我说！' },
           { op: 'act', target: 'radio6', hint: '把对讲机递进车窗', sound: 'radio' },
           { op: 'aside', text: '玻璃降到底。周五那位面试官。', actor: 'interviewer' },
-          { op: 'line', who: '面试官', text: '来收方案啊。第三部分没人做，我得自己补。' },
+          { op: 'line', who: '面试官', text: '第三部分呢？昨天你在白板上画的那页，发我个原件。' },
           { op: 'choice', key: 'q6', options: [
-            { label: '把证据拍在车窗上', value: 'showdown', when: { any: ['ev1', 'ev2', 'ev3', 'clueA'] }, beats: [
-              { op: 'aside', text: '收据、合同、工牌，一张张拍在玻璃上。', sound: 'drop' },
-              { op: 'line', who: '我', text: '李总的市场部。一页五十，署名没有。用工单位是人力公司。' },
-              { op: 'aside', text: '他看了很久，划开手机。客户群里，此刻还有人正领「第五部分」。', set: { planUsed: 'yes' } },
-              { op: 'line', who: '我', text: '到底招几个人？' },
-              { op: 'line', who: '面试官', text: '招人的不是我。我就是个跑腿的。' }
+            { label: '问清试稿怎么算钱', value: 'showdown', beats: [
+              { op: 'line', who: '我', text: '合同上一页五十，怎么没地方签我们四个人的名字？', when: { key: 'q1', is: 'chase' } },
+              { op: 'line', who: '我', text: '李总那八块八，算四个人的定金？', when: { key: 'q1', is: 'align' } },
+              { op: 'line', who: '我', text: '四个人做一份方案，到底招几个？' },
+              { op: 'line', who: '面试官', text: '客户只批了方案的钱。招人的事……还没批。' }
             ]},
-            { label: '只放行，不多话', value: 'pass', beats: [
-              { op: 'aside', text: '杆抬了。车没动。' },
-              { op: 'aside', text: '群里，姑娘甩出一张截图：客户发布会现场照。方案已经在用了。', sound: 'wechat', set: { planUsed: 'yes' } },
-              { op: 'line', who: '面试官', text: '看见了？客户都开发布会了。咱们争的，是一笔已经花出去的钱。' }
+            { label: '先让他填登记表', value: 'pass', beats: [
+              { op: 'aside', text: '他低头摸笔。我的手机在桌上震了两下。' }
             ]}
           ]},
-          { op: 'line', who: '小伙（群里）', text: '这个头像……第一部分换了个号又进来了。领了第五部分。', auto: true },
+          { op: 'aside', text: '姑娘发来客户发布会的照片。大屏上，连我在白板上画歪的箭头都在。', sound: 'wechat', set: { planUsed: 'yes' } },
+          { op: 'line', who: '小伙（群里）', text: '第一部分又进群了。他说还在找工作，问上一单什么时候结。', auto: true },
           { op: 'choice', key: 'q7', options: [
             { label: '跟姑娘把署名接龙下去', value: 'fight', beats: [
               { op: 'aside', text: '姑娘在群里发起接龙：整案由四部分拼成，署名栏写四个人。', auto: true },
               { op: 'line', who: '我', text: '小许，第三部分。', auto: true },
               { op: 'line', who: '小伙（群里）', text: '第四部分。', auto: true },
-              { op: 'aside', text: '第五部分没接。他说：先看看第一单怎么算。', set: { fight: 'yes' } }
+              { op: 'aside', text: '第一部分也接上了。四个名字，刚好一行。', set: { fight: 'yes' } }
             ]},
             { label: '退群，保住车票', value: 'quit', beats: [
-              { op: 'aside', text: '我打开群设置。退之前又看了一眼：定金红包，李总的头像，发布会的实拍图。' },
-              { op: 'line', who: '我', text: '群有价值。只是价值没付给我们。' },
-              { op: 'aside', text: '车票 278 块，还在卡里。', set: { quit: 'yes' } }
+              { op: 'aside', text: '我存下发布会那张照片，退出了群。' },
+              { op: 'aside', text: '卡里还够买一张回家的票。', set: { quit: 'yes' } }
             ]}
           ]},
           { op: 'line', who: '面试官', text: '你……上这儿上班了？' },
@@ -1035,13 +1038,8 @@ window.STORY = {
           { op: 'line', who: '我', text: '最后有个小测试。' },
           { op: 'aside', text: '纸从车窗垂下去，滚过轮胎，滚到后车。' },
           { op: 'line', who: '后车司机', text: '哥，你第几部分？', actor: 'guy' },
-          { op: 'aside', text: '他下车蹲着叠表。我替他捡起最后一截。' },
-          { op: 'line', who: '我', text: '您这句「最后有个小测试」，上礼拜也对第一部分说过吧。', when: { key: 'q1', is: 'chase' } },
-          { op: 'line', who: '面试官', text: '……他没做完。', when: { key: 'q1', is: 'chase' } },
-          { op: 'line', who: '我', text: '您对多少个人说过「最后有个小测试」？', when: { key: 'q1', is: 'align' } },
-          { op: 'line', who: '面试官', text: '……都是第一次听。', when: { key: 'q1', is: 'align' } },
-          { op: 'aside', text: '车终于抬杆走了。我看了眼手机：回家的大巴，11:40。', actor: 'chief' },
-          { op: 'line', who: '我', text: '明天还来。今天，先回家拿床被子。' }
+          { op: 'aside', text: '登记完，我按下抬杆键。队长回来了，问我明天能不能来复试。', actor: 'chief' },
+          { op: 'line', who: '我', text: '能。今天我得赶十一点四十那班车。' }
         ]
       },
 
@@ -1063,35 +1061,32 @@ window.STORY = {
           { op: 'aside', text: '售票窗，时刻表，排队。' },
           /* v0.9 闯关：买票时机段——叫号、递钱、接票，窗口亮「到你了」才能递 */
           { op: 'work', kind: 'time', skin: 'ticket', markerArt: 'finger',
-            rule: '轮到你，再把钱递进去。', hint: '窗口亮起「到你了」的那一下，点窗口',
+            rule: '轮到你再点。', steps: ['报站名', '递钱', '接票'], hint: '窗口亮起「到你了」，点一下',
             rounds: 3, window: [420, 380, 340], travel: [1000, 1000, 1000],
-            pop: { good: '递进去了', early: '还没到你', late: '还没到你' } },
+            pop: { good: '好了', early: '还没到你', late: '还没到你' } },
           { op: 'aside', text: '278 块，靠窗。', sound: 'paper',
             fx: [{ p: 'ticket7', s: 'bought' }] },
-          { op: 'line', who: '售票员', text: '明儿还来？' },
-          { op: 'line', who: '我', text: '来。今晚回，明早走。' },
-          { op: 'aside', text: '黑屏。片名浮现：《我就想找个班上 · 大结局》。', sound: 'bell' },
-          { op: 'aside', text: '两秒。片名被一条消息横幅顶开了。', sound: 'wechat' },
-          { op: 'aside', text: '车响了。手机亮了。', sound: 'horn' },
-          { op: 'line', who: '姑娘', text: '试稿费预付到账，50。整案署名，下周一接着谈。', when: { key: 'q7', is: 'fight' }, auto: true },
-          { op: 'line', who: '我', text: '分你一半。', when: { key: 'q7', is: 'fight' }, auto: true },
-          { op: 'line', who: '姑娘', text: '你算的吧。', when: { key: 'q7', is: 'fight' }, auto: true },
-          { op: 'line', who: '小伙', text: '哥，我没交钱。你那三条，够我跑单了。', when: { key: 'q5', is: 'show' }, auto: true },
+          { op: 'aside', text: '我把简历收进包里。车门合上了。' },
+          { op: 'chapter', curtain: true, auto: true, text: '我就想找个班上 · 大结局', sound: 'bell' },
+          { op: 'aside', text: '车刚开，兜里震了一下。', sound: 'wechat' },
+          { op: 'line', who: '姑娘', text: '快收款。你那页的试稿费，五十。', when: { key: 'q7', is: 'fight' }, auto: true },
+          { op: 'line', who: '我', text: '你那份呢？', when: { key: 'q7', is: 'fight' }, auto: true },
+          { op: 'line', who: '姑娘', text: '也到了。周一我接着催署名。', when: { key: 'q7', is: 'fight' }, auto: true },
+          { op: 'line', who: '小伙', text: '哥，我没交钱。中介追出来，说我跑单了。', when: { key: 'q5', is: 'show' }, auto: true },
           { op: 'line', who: '小伙', text: '差一点交了。你隔玻璃一摆手，我把手机放下了。', when: { key: 'q5', is: 'shout' }, auto: true },
-          { op: 'line', who: '小伙', text: '差一点交了。姑娘甩群里的那张合同，救了我。', when: { key: 'q5', is: 'out' }, auto: true },
+          { op: 'line', who: '小伙', text: '我问了句钱打给谁。他把收款码收起来了。', when: { key: 'q5', is: 'out' }, auto: true },
           { op: 'line', who: '爸', text: '到站叫我。', when: { key: 'q4', is: 'honest' }, auto: true },
           { op: 'line', who: '妈（群里）', text: '被子晒了。', when: { key: 'q4', is: 'honest' }, auto: true },
           { op: 'line', who: '爸', text: '定了？你妈翻菜谱呢。', when: { key: 'q4', is: 'brace' }, auto: true },
-          { op: 'line', who: '我', text: '还没。周日先站岗。', when: { key: 'q4', is: 'brace' }, auto: true },
+          { op: 'line', who: '我', text: '还没。明天有个复试。', when: { key: 'q4', is: 'brace' }, auto: true },
           { op: 'line', who: '爸', text: '嗯。被子晒了。', when: { key: 'q4', is: 'brace' }, auto: true },
-          { op: 'aside', text: '群退了。再没有红包通知。', when: { key: 'q7', is: 'quit' }, auto: true },
+          { op: 'aside', text: '退了群，倒还留着两个新加的好友。', when: { key: 'q7', is: 'quit' }, auto: true },
           { op: 'line', who: '我', text: '没有 offer。' },
-          { op: 'aside', text: '车开了。手机亮着。' },
-          { op: 'line', who: '我', text: '车开了，手机亮了。' },
+          { op: 'aside', text: '我定好明早的闹钟，翻过车票。给下一个来面试的人，留句话吧。' },
           { op: 'choice', key: 'q8', msg: true, options: [
-            { label: '先翻面，再点头。', value: 'flip', beats: [{ op: 'aside', text: '写在车票背面，折好，放回兜里。' }] },
-            { label: '工钱问清，再落笔。', value: 'pay', beats: [{ op: 'aside', text: '写在车票背面，折好，放回兜里。' }] },
-            { label: '没有署名的桌子，别坐太稳。', value: 'stable', beats: [{ op: 'aside', text: '写在车票背面，折好，放回兜里。' }] }
+            { label: '先翻面，再点头。', value: 'flip', beats: [{ op: 'aside', text: '写好，拍下来，发给了下一位。' }] },
+            { label: '工钱问清，再落笔。', value: 'pay', beats: [{ op: 'aside', text: '写好，拍下来，发给了下一位。' }] },
+            { label: '没有署名的桌子，别坐太稳。', value: 'stable', beats: [{ op: 'aside', text: '写好，拍下来，发给了下一位。' }] }
           ]}
         ]
       }

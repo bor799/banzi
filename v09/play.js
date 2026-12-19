@@ -67,6 +67,7 @@ window.PLAY = (function () {
       if (c.phase === 'slow') c.slowLeft = cfg.slowMs || 1200;
     }
     function advance() {
+      if (c.frozen) return; // 最后一件扣光底气时，不得同时触发通关
       c.idx++;
       if (c.idx >= items.length) { finish(); return; }
       var gap = cfg.itemGapMs || 0;
@@ -93,7 +94,7 @@ window.PLAY = (function () {
     function hitMiss(reason) {
       c.bad++; c.streak = 0;
       c.pop = reason || popBad();
-      var b = nextBark('bad'); if (b) c.bubble = b;
+      var b = nextBark('bad') || cfg.bubbleOnMiss || cfg.bubble; if (b) c.bubble = b;
       H.onMiss(c.pop);
     }
     function startRound(i) {
@@ -106,6 +107,7 @@ window.PLAY = (function () {
     }
     /* guard 皮：回合结束进字幕相位（拍下/先跟上）；被看见不进字幕，费回合直接走 */
     function endRoundCapture(outcome) {
+      if (c.frozen) return;
       c.results[c.roundIdx] = outcome;
       if (outcome !== 'good') { // 先跟上/被看见费一回合；拍下不扣（细看不扣回合）
         c.roundsLeft--;
@@ -139,6 +141,7 @@ window.PLAY = (function () {
       choose: function (side) {
         if (c.frozen || c.kind !== 'sort' || c.phase !== 'item') return false;
         var it = itemNow();
+        if (it && it.record) c.sets[it.record] = side;
         var ok = !!it && (it.side === side || it.side === 'any');
         if (ok) {
           mergeSet(side);
@@ -174,7 +177,7 @@ window.PLAY = (function () {
           H.onRound(c.roundIdx);
           c.phase = 'gap';
           c.gapLeft = cfg.gapMs || 500;
-        } else if (c.markerPos < 0.5) {
+        } else if ((c.markerPos < 0.5) === (c.dir > 0)) {
           hitMiss((cfg.pop && cfg.pop.early) || '早了');
         } else {
           hitMiss((cfg.pop && cfg.pop.late) || '晚了');
@@ -247,7 +250,7 @@ window.PLAY = (function () {
         return {
           kind: c.kind, phase: c.phase, frozen: c.frozen, skin: cfg.skin || '',
           idx: c.idx, count: items.length,
-          item: it ? { label: it.label, sub: it.sub, side: it.side, slow: !!it.slow, pause: it.pause || '' } : null,
+          item: it ? { label: it.label, sub: it.sub, artState: it.artState, side: it.side, slow: !!it.slow, pause: it.pause || '' } : null,
           hasLimit: c.hasLimit, itemLeft: Math.max(0, Math.round(c.itemTimer)), itemLimit: c.itemLimit,
           streak: c.streak, good: c.good, bad: c.bad, sets: c.sets,
           roundIdx: c.roundIdx, rounds: cfg.rounds || 0, markerPos: c.markerPos, dir: c.dir,
@@ -331,7 +334,7 @@ window.PLAY = (function () {
     var last = null, raf = 0, alive = true; // rAF 循环状态（stop 时关掉）
     /* ── 活动区：按皮搭建（不透明，画这一关的活） ── */
     var skin = ctrl.cfg.skin || 'gate';
-    var wgRoad, wgBarrier, wgCar, wgPlate, total;
+    var wgRoad, wgBarrier, wgCar, wgArt, wgPlate, total, cursor;
     var wrCard, wrCardPhoto, wrCardName, wrCardYears, wrPileL, wrPileR, wrTagL, wrTagR;
     var wbPlanks = [], wbLine, wbBrush;
     var wsPlank, wsPole;
@@ -345,7 +348,7 @@ window.PLAY = (function () {
       mk('div', 'wg-post', stage); // 闸机立柱：栏杆铰在它顶上
       wgBarrier = mk('div', 'wg-barrier', stage);
       wgCar = mk('div', 'wg-car', stage);
-      if (A) wgCar.innerHTML = A.prop('wcar', 'reg') || '';
+      wgArt = mk('div', 'wg-art', wgCar);
       wgPlate = mk('div', 'wg-plate', wgCar);
     } else if (skin === 'resume') {
       var wrDesk = mk('div', 'wr-desk', stage);
@@ -400,6 +403,7 @@ window.PLAY = (function () {
     if (ctrl.kind === 'time') { // 轨道 + 亮区画在活动区底部内侧；整段倒计时只在有 totalMs 时画
       track = mk('div', 'work-track', stage);
       zoneEl = mk('div', 'work-zone', track);
+      cursor = mk('div', 'work-cursor', track);
       if (ctrl.cfg.totalMs) {
         total = mk('div', 'work-total', stage); total.appendChild(doc.createElement('i'));
       }
@@ -409,7 +413,7 @@ window.PLAY = (function () {
       slowCap = mk('div', 'gu-cap cap-slow', stage);
     }
      /* ── 事件：判定一律 pointerdown ── */
-    var animLockUntil = 0, animSide = null, animOk = false, lastPaintIdx = -1;
+    var lastPaintIdx = -1, lastSheet = -1, leftPile = 0, rightPile = 0;
     if (el.addEventListener) {
       el.addEventListener('pointerdown', function (e) {
         if (ctrl.kind !== 'time') return;
@@ -424,39 +428,41 @@ window.PLAY = (function () {
     if (btnSkip && btnSkip.addEventListener) { // 不冒泡到层（层上的 pointerdown 是时机判定）
       btnSkip.addEventListener('pointerdown', function (e) {
         e.preventDefault(); e.stopPropagation();
-        try { ctrl.skip(); } catch (err) {}
+        try { if (ctrl.state().phase === 'cap') ctrl.press(); else ctrl.skip(); } catch (err) {}
       });
     }
     function onChoose(side) {
       var st0 = ctrl.state();
+      if (st0.phase !== 'item' || st0.frozen) return;
       var it0 = st0.item;
       var willOk = it0 && (it0.side === side || it0.side === 'any');
-      animSide = side;
-      animOk = willOk;
-      animLockUntil = (opts.now || Date.now()) + (ctrl.cfg.itemGapMs || 0) + 120;
-      lastPaintIdx = -1; // 动画结束后换画下一件
       if (ctrl.cfg.skin === 'gate' && wgBarrier && wgCar) {
         if (willOk && side === 'L') { wgBarrier.classList.add('up'); wgCar.classList.add('out-r'); } // 放行：栏杆抬起、车开走
         else if (willOk) { wgCar.classList.add('back-l'); } // 拦下：车后退
         else { wgCar.classList.add('miss-shake'); } // 分错：抖红
       } else if (ctrl.cfg.skin === 'resume' && wrCard) {
-        wrCard.className = 'wr-card ' + (willOk ? (side === 'L' ? 'fly-l' : 'fly-r') : 'miss-shake'); // 卡飞向那一摞
+        if (side === 'L') leftPile++; else rightPile++;
+        wrCard.className = 'wr-card item-in ' + (willOk ? (side === 'L' ? 'fly-l' : 'fly-r') : 'miss-shake'); // 卡飞向那一摞
       }
       try { ctrl.choose(side); } catch (err) {}
     }
     /* ── 绘制：换件/换回合才重建内容；会动的用 transform/类，不整帧重写 ── */
     function paint() {
       var st = ctrl.state();
-      var locked = Date.now() < animLockUntil && animSide;
-      var stampHit = el.className.indexOf('stamp-hit') >= 0;
-      pop.textContent = st.pop || '';
+      var round = Math.max(0, st.roundIdx);
+      var progress = ctrl.kind === 'sort' ? Math.min(st.idx + 1, st.count) + ' / ' + st.count : (round + 1) + ' / ' + st.rounds;
+      var part = (ctrl.cfg.steps || [])[round] || '';
+      var heading = ctrl.cfg.rule + '  ' + (part ? part + ' ' : '') + progress;
+      if (rule.textContent !== heading) rule.textContent = heading;
+      if (pop.textContent !== st.pop) pop.textContent = st.pop;
       pop.className = 'work-pop' + (st.pop ? ' show' : '');
-      bubble.textContent = st.bubble || '';
+      if (bubble.textContent !== st.bubble) bubble.textContent = st.bubble;
       bubble.className = 'work-bubble' + (st.bubble ? ' show' : '');
       var fmt = ctrl.cfg.streakFmt || '';
-      streakEl.textContent = st.streak >= 3 ? fmt.replace('{n}', String(st.streak)) : '';
+      var streakText = st.streak >= 3 ? fmt.replace('{n}', String(st.streak)) : '';
+      if (streakEl.textContent !== streakText) streakEl.textContent = streakText;
       streakEl.className = 'work-streak' + (st.streak >= 3 ? ' show' : '');
-      if (tip && (st.good + st.bad > 0)) tip.className = 'work-tip gone';
+      if (tip && st.good > 0 && tip.className !== 'work-tip gone') tip.className = 'work-tip gone';
       if (ctrl.kind === 'sort') {
         if (timer) {
           var pct = st.hasLimit && st.itemLimit > 0 ? Math.max(0, st.itemLeft / st.itemLimit) : 1;
@@ -475,7 +481,10 @@ window.PLAY = (function () {
         if (ctrl.cfg.skin === 'guard') { // guard：常驻「先跟上」，不显示通用时机提示
           btns.className = 'work-btns show only-skip';
           if (timetip) timetip.className = 'work-timetip';
-          if (btnSkip) btnSkip.className = 'work-btn work-skip' + (st.phase === 'cap' ? ' dim' : '');
+          if (btnSkip) {
+            var prompt = st.phase === 'cap' ? (round + 1 === st.rounds ? '看完了' : '看下一张') : (ctrl.cfg.skipLabel || '先跟上') + ' · −1';
+            if (btnSkip.textContent !== prompt) btnSkip.textContent = prompt;
+          }
         } else {
           btns.className = 'work-btns';
           if (timetip) timetip.className = 'work-timetip show';
@@ -489,30 +498,37 @@ window.PLAY = (function () {
           guCap.className = 'gu-cap' + (st.capText ? ' show' : '');
         }
         if (track && zoneEl && st.travelMs > 0) {
-          var zw = Math.max(4, Math.round((st.zoneEnd - st.zoneStart) * 100));
+          cursor.style.left = (st.markerPos * 100) + '%';
+          cursor.className = 'work-cursor' + (st.inZone ? ' lit' : '');
+          cursor.style.visibility = st.phase === 'intro' ? 'hidden' : 'visible';
+          var zw = Math.max(4, (st.zoneEnd - st.zoneStart) * 100);
           zoneEl.style.width = zw + '%';
-          zoneEl.style.left = Math.round(st.zoneStart * 100) + '%';
+          zoneEl.style.left = (st.zoneStart * 100) + '%';
         }
         if (total && total.firstChild && st.totalLeft > 0 && ctrl.cfg.totalMs) {
           total.firstChild.style.width = Math.max(0, Math.round(st.totalLeft / ctrl.cfg.totalMs * 100)) + '%';
         }
       }
-      paintStage(st, locked);
+      paintStage(st);
     }
     function setPos(el, pos) { // CSS calc 边距用 --pos；老环境/测试桩回退 left 百分比
       if (!el || !el.style) return;
       if (el.style.setProperty) el.style.setProperty('--pos', pos.toFixed(4));
       else el.style.left = Math.round(pos * 100) + '%';
     }
-    function paintStage(st, locked) {
-      if (locked) return; // 动画锁：飞走/开车/抬杆播完再画下一件
-      if (st.idx !== lastPaintIdx) lastPaintIdx = st.idx;
+    function paintStage(st) {
+      if (ctrl.kind === 'sort') {
+        // 滑出期间仍是旧件。下一件可操作时才换图，避免连点把下一张提前送走。
+        if (st.phase === 'gap2' || st.idx === lastPaintIdx) return;
+        lastPaintIdx = st.idx;
+      }
       var it = st.item;
+      var completed = st.roundIdx + (st.phase === 'gap' || st.phase === 'done' ? 1 : 0);
       if (ctrl.cfg.skin === 'gate' && it) {
         if (wgPlate) wgPlate.textContent = it.label || '';
         if (wgCar) {
           wgCar.className = 'wg-car item-in';
-          if (A && it.artState) wgCar.firstChild && (wgCar.innerHTML = A.prop('wcar', it.artState) || '');
+          if (A && it.artState) wgArt.innerHTML = A.prop('wcar', it.artState) || '';
         }
         if (wgBarrier) wgBarrier.className = 'wg-barrier';
       } else if (ctrl.cfg.skin === 'resume' && it) {
@@ -522,14 +538,14 @@ window.PLAY = (function () {
         if (wrCardPhoto && A) wrCardPhoto.innerHTML = A.prop('wresume', it.artState === 'me' ? 'me' : 'default') || '';
         if (wrTagL) wrTagL.textContent = ctrl.cfg.left || '';
         if (wrTagR) wrTagR.textContent = ctrl.cfg.right || '';
-        if (wrPileL) wrPileL.style.height = (18 + Math.min(6, st.good) * 7) + 'px';
-        if (wrPileR) wrPileR.style.height = (18 + Math.min(6, st.bad) * 7) + 'px';
+        if (wrPileL) wrPileL.style.height = (18 + Math.min(6, leftPile) * 7) + 'px';
+        if (wrPileR) wrPileR.style.height = (18 + Math.min(6, rightPile) * 7) + 'px';
       } else if (ctrl.cfg.skin === 'brush') {
         var texts = ctrl.cfg.plankTexts || [];
         for (var i = 0; i < wbPlanks.length; i++) {
-          var ch = i < st.roundIdx ? (texts[i] || '') : '';
+          var ch = i < completed ? (texts[i] || '') : '';
           if (wbPlanks[i].textContent !== ch) wbPlanks[i].textContent = ch;
-          wbPlanks[i].className = 'wb-plank' + (i < st.roundIdx ? ' written' : '');
+          wbPlanks[i].className = 'wb-plank' + (i < completed ? ' written' : '');
         }
         setPos(wbBrush, st.markerPos); // calc 留出标记宽度的左右边距
       } else if (ctrl.cfg.skin === 'sign') {
@@ -537,20 +553,32 @@ window.PLAY = (function () {
         if (wsPlank && wsPlank.style) wsPlank.style.transform = 'translateX(-50%) rotate(' + tilt + 'deg)';
         if (wsPole && wsPole.style) wsPole.style.transform = 'rotate(' + (tilt / 2) + 'deg)';
       } else if (ctrl.cfg.skin === 'form') {
-        for (var r = 0; r < wfRows.length; r++) wfRows[r].className = 'wf-row' + (r < st.roundIdx ? ' filled' : '');
+        for (var r = 0; r < wfRows.length; r++) wfRows[r].className = 'wf-row' + (r < completed ? ' filled' : '');
         setPos(wfPen, st.markerPos);
       } else if (ctrl.cfg.skin === 'finger') {
-        for (var fc = 0; fc < fnCreases.length; fc++) fnCreases[fc].className = 'fn-crease' + (fc < st.roundIdx ? ' flat' : '');
-        if (fnCurl) fnCurl.className = 'fn-curl' + (st.roundIdx >= 5 ? ' flat' : '');
+        for (var fc = 0; fc < fnCreases.length; fc++) fnCreases[fc].className = 'fn-crease' + (fc < completed ? ' flat' : '');
+        if (fnCurl) {
+          fnCurl.style.transform = 'scale(' + Math.max(0, 1 - completed / st.rounds) + ')';
+          fnCurl.className = 'fn-curl' + (completed >= st.rounds ? ' flat' : '');
+        }
         setPos(fnMarker, st.markerPos);
       } else if (ctrl.cfg.skin === 'guard') {
+        if (A && guList && st.roundIdx >= 0 && lastSheet !== st.roundIdx) {
+          lastSheet = st.roundIdx;
+          guList.innerHTML = A.prop(['receipt', 'contract', 'badge'][lastSheet]) || '';
+        }
         if (guGuard) {
           setPos(guGuard, st.markerPos);
           var back = st.markerPos >= (ctrl.cfg.farFrom || 0.7); // 远端三成算背对你
           if (A && guGuard._back !== back) { guGuard._back = back; guGuard.innerHTML = A.prop('guard', back ? 'back' : 'front') || ''; }
         }
       } else if (ctrl.cfg.skin === 'ticket') {
-        if (tkLight) tkLight.className = 'tk-light' + (st.inZone ? ' lit' : '');
+        if (tkLight) {
+          var active = st.phase === 'round' && st.inZone;
+          tkLight.className = 'tk-light' + (active ? ' lit' : '');
+          var sign = active ? '到你了' : (st.phase === 'round' || st.phase === 'intro' ? '请稍候' : '办好了');
+          if (tkLight.textContent !== sign) tkLight.textContent = sign;
+        }
         setPos(tkMarker, st.markerPos);
       }
     }
