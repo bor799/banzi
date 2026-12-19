@@ -404,6 +404,10 @@ window.PLAY = (function () {
         total = mk('div', 'work-total', stage); total.appendChild(doc.createElement('i'));
       }
     }
+    var slowCap = null;
+    if (ctrl.kind === 'sort') { // 慢件字幕（筛简历最后一份的「证件照是我自己。」）：这一件还在手上就一直显示，选了才收
+      slowCap = mk('div', 'gu-cap cap-slow', stage);
+    }
      /* ── 事件：判定一律 pointerdown ── */
     var animLockUntil = 0, animSide = null, animOk = false, lastPaintIdx = -1;
     if (el.addEventListener) {
@@ -462,6 +466,11 @@ window.PLAY = (function () {
         }
         btns.className = 'work-btns show';
         if (timetip) timetip.className = 'work-timetip';
+        if (slowCap) {
+          var ptxt = (st.item && st.item.slow && st.item.pause) ? st.item.pause : '';
+          if (slowCap.textContent !== ptxt) slowCap.textContent = ptxt;
+          slowCap.className = 'gu-cap cap-slow' + (ptxt ? ' show' : '');
+        }
       } else {
         if (ctrl.cfg.skin === 'guard') { // guard：常驻「先跟上」，不显示通用时机提示
           btns.className = 'work-btns show only-skip';

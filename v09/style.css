@@ -1371,13 +1371,15 @@ body {
   border: 1px solid rgba(216,168,68,.5);
   border-radius: 10px;
   padding: 10px 14px;
-  font-size: 15px; line-height: 1.55; font-weight: 600;
+  font-size: 17px; line-height: 1.55; font-weight: 600;
   color: #f2efe6;
   white-space: pre-line;
   opacity: 0; pointer-events: none;
   z-index: 4;
 }
 .gu-cap.show { opacity: 1; }
+/* 慢件字幕（筛简历最后一份）：夹在简历卡和两摞的标签之间，字再大一点 */
+.gu-cap.cap-slow { left: 18%; right: 18%; bottom: 29%; font-size: 18px; text-align: center; }
 .work-roundcap {
   position: absolute; left: 10px; top: 10px;
   font-size: 14px; font-weight: 800; letter-spacing: .06em;
